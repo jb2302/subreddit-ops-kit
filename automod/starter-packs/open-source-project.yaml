@@ -1,0 +1,78 @@
+# Starter Pack: Open-Source Project / DevTool Community
+# Ready-to-paste AutoModerator configuration for an OSS maintainer or devtool subreddit.
+# Handles spam without blocking first-time GitHub contributors, and prompts for repro details.
+
+---
+type: any
+author:
+    account_age: "< 3 days"
+    combined_karma: "< 5"
+    satisfy_any_threshold: true
+    is_contributor: false
+action: filter
+action_reason: "OSS starter: very new account ({{author}}) queued for review"
+---
+type: any
+url+body (includes):
+    - "bit.ly"
+    - "tinyurl.com"
+    - "is.gd"
+    - "cutt.ly"
+action: remove
+action_reason: "Blocked URL shortener ({{match}})"
+comment: |
+    Hi u/{{author}}, your {{kind}} was removed because it uses a URL shortener (`{{match}}`). Please post the full repository, docs, or issue URL directly.
+---
+type: submission
+title+body (includes):
+    - "segfault"
+    - "panic"
+    - "CVE"
+    - "regression"
+    - "memory leak"
+    - "breaking change"
+action: report
+action_reason: "High-priority technical issue ({{match}})"
+modmail_subject: "Technical Triage in r/{{subreddit}}: {{title}}"
+modmail: |
+    A post by u/{{author}} mentioned `{{match}}`.
+    Link: {{permalink}}
+---
+type: submission
+flair_text (includes): "Bug / Help"
+comment: |
+    Hi u/{{author}}, to help maintainers and contributors reproduce this, please include:
+
+    - Package/CLI version and OS/architecture
+    - Minimal reproduction snippet or config
+    - Full error output (strip any local secrets or `.env` values)
+
+    If this is a confirmed bug, you can also open an issue on the project repository and link it here.
+comment_stickied: true
+---
+type: submission
+title (regex): "^.{1,12}$"
+action: filter
+action_reason: "Title too short ({{title}})"
+comment: |
+    Hi u/{{author}}, your post was held because the title (`{{title}}`) is under 13 characters. Please repost with a descriptive summary of your question or issue.
+---
+type: any
+reports: 2
+action: filter
+action_reason: "2+ community reports; held for maintainer/mod review"
+modmail: |
+    Reported item by u/{{author}} requires review: {{permalink}}
+---
+type: submission
+title+body (includes):
+    - "security vulnerability"
+    - "exploit"
+    - "0-day"
+action: filter
+action_reason: "Potential security disclosure ({{match}}); queued for maintainers"
+modmail_subject: "URGENT Security Disclosure Check in r/{{subreddit}}"
+modmail: |
+    u/{{author}} posted a potential security disclosure (`{{match}}`). Please review immediately and coordinate responsible disclosure via security policy if needed.
+    Link: {{permalink}}
+---

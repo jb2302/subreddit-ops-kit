@@ -1,0 +1,52 @@
+# 03. Reputation and Reports
+# Holds heavily reported content for human review and alerts moderators to
+# brand/competitor comparisons or sensitive claims.
+# COMPLIANCE NOTE: Never use silent removal on honest criticism or complaints.
+# All sensitive keyword rules here use action: filter or action: report for human review.
+
+---
+type: any
+reports: 2
+action: filter
+action_reason: "Reached 2+ community reports; held for moderator review"
+modmail_subject: "Modqueue Alert: 2+ reports in r/{{subreddit}}"
+modmail: |
+    A {{kind}} by u/{{author}} received 2 or more reports and has been filtered to the modqueue for review.
+    Link: {{permalink}}
+---
+type: comment
+reports: 3
+action: filter
+action_reason: "Comment reached 3+ reports; held for moderator review"
+modmail: |
+    Comment by u/{{author}} reached 3+ reports: {{permalink}}
+---
+type: submission
+title+body (includes):
+    - "scam"
+    - "fraud"
+    - "lawsuit"
+    - "chargeback"
+    - "data breach"
+    - "security vulnerability"
+action: filter
+action_reason: "High-sensitivity claim ({{match}}); queued for transparent mod review"
+modmail_subject: "Sensitive Claim Review Needed in r/{{subreddit}}"
+modmail: |
+    Submission by u/{{author}} contains a high-sensitivity term (`{{match}}`).
+    Review promptly. Do not remove honest user feedback; only remove if it violates Reddit Content Policy (doxxing, threats, or spam).
+    Link: {{permalink}}
+---
+type: any
+body+title (includes):
+    - "alternative to"
+    - "switching from"
+    - "vs "
+    - "compared to"
+action: report
+action_reason: "Competitor or comparison discussion ({{match}})"
+modmail_subject: "Comparison Thread in r/{{subreddit}}: {{title}}"
+modmail: |
+    A comparison or alternative discussion (`{{match}}`) was posted by u/{{author}}.
+    Link: {{permalink}}
+---

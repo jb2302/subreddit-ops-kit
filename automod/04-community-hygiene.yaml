@@ -1,0 +1,44 @@
+# 04. Community Hygiene
+# Encourages high-signal discussions by curbing link-only self-promotion,
+# catching vague one-word titles, and nudging users toward weekly showcase threads.
+
+---
+type: link submission
+author:
+    combined_karma: "< 100"
+    is_contributor: false
+action: filter
+action_reason: "Link-only submission from low-karma user ({{author}})"
+comment: |
+    Hi u/{{author}}, link-only posts from newer accounts are held for review to prevent drive-by self-promotion. If you are sharing a resource or project, please add a comment summarizing the key takeaways or context for the community.
+---
+type: submission
+title (regex): "^.{1,14}$"
+action: filter
+action_reason: "Title under 15 characters ({{title}})"
+comment: |
+    Hi u/{{author}}, your post was held because the title (`{{title}}`) is very short. Descriptive titles help community members understand your question or topic and make threads easier to search later. Feel free to repost with a clearer title, or wait for a moderator to review.
+---
+type: submission
+title (regex): "^[A-Z0-9\\s\\W]{15,}$"
+action: filter
+action_reason: "All-caps submission title"
+comment: |
+    Hi u/{{author}}, your post was held because the title appears to be in ALL CAPS. Please repost with standard capitalization so the feed stays readable.
+---
+type: submission
+title+body (includes):
+    - "check out my"
+    - "I built"
+    - "we launched"
+    - "my SaaS"
+    - "my tool"
+    - "beta testers"
+author:
+    is_contributor: false
+    is_moderator: false
+action: filter
+action_reason: "Self-promotion or launch post queued for review ({{match}})"
+comment: |
+    Hi u/{{author}}, launch and showcase posts are reviewed by moderators to keep the feed balanced. Please make sure you have shared concrete technical details, pricing context, or lessons learned rather than just a link, and check our sidebar rules for weekly showcase threads.
+---

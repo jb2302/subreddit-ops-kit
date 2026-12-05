@@ -1,0 +1,78 @@
+# Starter Pack: Ecommerce / DTC Consumer Brand Community
+# Ready-to-paste AutoModerator configuration for a DTC or consumer product subreddit.
+# Blocks affiliate/coupon spam while keeping honest product reviews and support requests visible.
+
+---
+type: any
+author:
+    account_age: "< 7 days"
+    combined_karma: "< 15"
+    satisfy_any_threshold: true
+    is_contributor: false
+action: filter
+action_reason: "DTC starter: new account or low karma ({{author}})"
+comment: |
+    Hi u/{{author}}, thanks for joining r/{{subreddit}}. Your {{kind}} is in the moderation queue for a quick check because your account is new or has low karma.
+---
+type: any
+url+body (includes):
+    - "bit.ly"
+    - "tinyurl.com"
+    - "amzn.to"
+    - "linktr.ee"
+    - "beacons.ai"
+action: remove
+action_reason: "Blocked shortener or affiliate redirect ({{match}})"
+comment: |
+    Hi u/{{author}}, shortened or affiliate redirect links (`{{match}}`) are not allowed in r/{{subreddit}}. Please use direct, non-affiliate product links.
+---
+type: submission
+title+body (includes):
+    - "promo code"
+    - "referral link"
+    - "discount code"
+    - "DM me for code"
+author:
+    is_moderator: false
+action: filter
+action_reason: "Referral or promo code solicitation ({{match}})"
+comment: |
+    Hi u/{{author}}, referral links and unverified promo codes are held for moderator review to prevent affiliate spam. Please check the sidebar for our official promotions policy.
+---
+type: submission
+title+body (includes):
+    - "order not delivered"
+    - "wrong item"
+    - "damaged"
+    - "defective"
+    - "return policy"
+    - "tracking stuck"
+action: report
+action_reason: "Customer order or fulfillment issue ({{match}})"
+modmail_subject: "Customer Support Thread in r/{{subreddit}}: {{title}}"
+modmail: |
+    u/{{author}} posted an order or fulfillment issue (`{{match}}`).
+    Link: {{permalink}}
+comment: |
+    Sorry to hear you ran into an issue with your order, u/{{author}}. For your privacy, please do not post your full name, shipping address, or email publicly. Our support team can look up your order number through official support channels if you share only non-personal details here.
+comment_stickied: true
+---
+type: any
+reports: 2
+action: filter
+action_reason: "2+ community reports; held for moderator review"
+modmail: |
+    Reported item by u/{{author}} needs review: {{permalink}}
+---
+type: submission
+title+body (includes):
+    - "counterfeit"
+    - "fake"
+    - "chargeback"
+    - "scam"
+action: filter
+action_reason: "High-sensitivity brand/order claim ({{match}})"
+modmail: |
+    Submission by u/{{author}} matched `{{match}}`. Review transparently; do not silence legitimate customer complaints.
+    Link: {{permalink}}
+---

@@ -1,0 +1,5 @@
+week_start,subreddit,new_members,posts_total,modqueue_filtered,modqueue_approved,modqueue_removed,avg_mod_response_hrs,top_flair,notes
+2026-11-09,r/AcmeCRM,142,28,9,5,4,3.5,Question,Cleared 4 bit.ly spam links; approved 5 new-user questions
+2026-11-16,r/AcmeCRM,168,34,11,7,4,2.8,Bug / Issue,Pinned v2.4 SSO fix thread; 2 bug reports routed to engineering
+2026-11-23,r/AcmeCRM,195,41,7,5,2,2.1,Workflow / Tip,Published monthly Q&A thread; lowered karma gate from 15 to 10
+2026-11-30,r/AcmeCRM,221,39,8,6,2,1.9,Question,Zero uncensored complaint removals; 1 comparison thread left open

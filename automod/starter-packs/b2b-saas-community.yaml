@@ -1,0 +1,79 @@
+# Starter Pack: B2B SaaS Product Community
+# Ready-to-paste AutoModerator configuration for a B2B SaaS product subreddit.
+# Combines anti-spam gates, billing/outage triage, report holds, and transparent review rules.
+
+---
+type: any
+author:
+    account_age: "< 5 days"
+    combined_karma: "< 10"
+    satisfy_any_threshold: true
+    is_contributor: false
+action: filter
+action_reason: "B2B SaaS starter: new account or low karma ({{author}})"
+comment: |
+    Hi u/{{author}}, thanks for posting in r/{{subreddit}}. Because your account is new or has low karma, your {{kind}} has been placed in the moderation queue for a quick review.
+---
+type: any
+url+body (includes):
+    - "bit.ly"
+    - "tinyurl.com"
+    - "t.co"
+    - "rb.gy"
+    - "shorturl.at"
+action: remove
+action_reason: "Blocked URL shortener ({{match}})"
+comment: |
+    Hi u/{{author}}, shortened URLs (`{{match}}`) are not permitted in r/{{subreddit}}. Please repost using the direct destination link.
+---
+type: submission
+title+body (includes):
+    - "outage"
+    - "502"
+    - "503"
+    - "SSO broken"
+    - "SAML error"
+    - "cannot log in"
+    - "billing error"
+action: report
+action_reason: "Urgent B2B SaaS incident or billing keyword ({{match}})"
+modmail_subject: "Urgent Support Alert in r/{{subreddit}}: {{title}}"
+modmail: |
+    Urgent keyword (`{{match}}`) detected in post by u/{{author}}.
+    Title: {{title}}
+    Link: {{permalink}}
+---
+type: submission
+flair_text (includes): "Bug"
+comment: |
+    Thanks for flagging this, u/{{author}}. Please reply with your workspace region (US/EU), browser or API client version, and reproduction steps. Do not paste API keys, bearer tokens, or customer PII.
+comment_stickied: true
+---
+type: any
+reports: 2
+action: filter
+action_reason: "2+ community reports; held for moderator review"
+modmail: |
+    Content by u/{{author}} reached 2+ reports and needs review: {{permalink}}
+---
+type: submission
+title+body (includes):
+    - "scam"
+    - "fraud"
+    - "data breach"
+    - "unauthorized charge"
+action: filter
+action_reason: "Sensitive claim ({{match}}); queued for transparent review"
+modmail: |
+    Submission by u/{{author}} matched `{{match}}`. Review promptly; do not remove honest customer complaints.
+    Link: {{permalink}}
+---
+type: link submission
+author:
+    combined_karma: "< 100"
+    is_contributor: false
+action: filter
+action_reason: "Low-karma link submission ({{author}})"
+comment: |
+    Hi u/{{author}}, link-only posts from newer accounts are held for review. Please add a comment explaining how this resource relates to the community.
+---

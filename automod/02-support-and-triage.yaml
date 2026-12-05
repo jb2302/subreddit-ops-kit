@@ -1,0 +1,63 @@
+# 02. Support and Triage
+# Detects urgent outage/incident reports, prompts bug reporters for reproduction steps,
+# and applies flair-based stickied guidance so support threads resolve faster.
+
+---
+type: submission
+title+body (includes):
+    - "outage"
+    - "service down"
+    - "is it down"
+    - "502"
+    - "503"
+    - "504"
+    - "cannot log in"
+    - "can't log in"
+    - "locked out"
+    - "data loss"
+    - "billing error"
+action: report
+action_reason: "Urgent support or incident keyword ({{match}})"
+modmail_subject: "Urgent Triage Alert in r/{{subreddit}}: {{title}}"
+modmail: |
+    An urgent support or incident keyword (`{{match}}`) was detected in a new submission by u/{{author}}.
+
+    Title: {{title}}
+    Link: {{permalink}}
+---
+type: submission
+title+body (includes):
+    - "bug"
+    - "broken"
+    - "error"
+    - "crash"
+    - "stack trace"
+    - "reproduce"
+    - "not working"
+flair_text (includes): "Bug"
+comment: |
+    Thanks for reporting this, u/{{author}}. To help the team and community diagnose the issue faster, please reply with:
+
+    1. App version, browser, or OS
+    2. Steps to reproduce the behavior
+    3. Any error message or request ID (remove any API keys or tokens before pasting)
+
+    *This is an automated triage checklist.*
+comment_stickied: true
+---
+type: submission
+flair_text (includes): "Question"
+comment: |
+    Hi u/{{author}}, while waiting for a reply, please make sure your post includes what you have already tried and any relevant configuration details. If your question gets answered, consider updating your post with the solution so future searchers can find it.
+comment_stickied: true
+---
+type: submission
+title+body (includes):
+    - "feature request"
+    - "would love to see"
+    - "please add"
+    - "roadmap"
+set_flair: ["Feature Request", "feature-request"]
+overwrite_flair: false
+action_reason: "Auto-flaired as Feature Request"
+---

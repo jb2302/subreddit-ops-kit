@@ -1,0 +1,70 @@
+# 01. Anti-Spam and Karma Gates
+# Protects the community from drive-by spam, URL shorteners, and throwaway accounts
+# while routing borderline new accounts to the modqueue for human review.
+
+---
+type: any
+author:
+    account_age: "< 7 days"
+    combined_karma: "< 10"
+    satisfy_any_threshold: true
+    is_contributor: false
+action: filter
+action_reason: "New account or low karma ({{author}}) queued for review"
+modmail: |
+    A post or comment by u/{{author}} was held by the new-account / low-karma filter.
+    Please review and approve if legitimate: {{permalink}}
+comment: |
+    Hi u/{{author}}, thanks for posting in r/{{subreddit}}. Because your account is new or has low karma, your {{kind}} has been placed in the moderation queue for a quick human check. No action is needed on your part.
+---
+type: any
+url+body (includes):
+    - "bit.ly"
+    - "tinyurl.com"
+    - "t.co"
+    - "goo.gl"
+    - "ow.ly"
+    - "is.gd"
+    - "cutt.ly"
+    - "rb.gy"
+    - "shorturl.at"
+action: remove
+action_reason: "Blocked URL shortener ({{match}})"
+comment: |
+    Hi u/{{author}}, your {{kind}} was automatically removed because it contains a shortened URL (`{{match}}`). Please repost using the full, direct destination link so community members can see where the link leads.
+---
+type: any
+domain+body (includes):
+    - "linktr.ee"
+    - "beacons.ai"
+    - "stan.store"
+    - "t.me/"
+    - "wa.me/"
+    - "discord.gg/"
+author:
+    combined_karma: "< 50"
+    is_contributor: false
+action: filter
+action_reason: "Unverified external link aggregator or invite ({{match}})"
+modmail: |
+    u/{{author}} posted an external aggregator or chat invite link (`{{match}}`) with low karma.
+    Review here: {{permalink}}
+---
+type: submission
+body+title (regex):
+    - "(?i)(whatsapp|telegram)\\s*(me|us|at|\\+?\\d{7,})"
+    - "(?i)(dm|pm)\\s+me\\s+for\\s+(free|discount|promo|access|link)"
+    - "(?i)guaranteed\\s+(profits|returns|rankings|results)"
+action: filter
+action_reason: "Suspicious solicitation pattern ({{match}})"
+modmail: |
+    Submission by u/{{author}} matched a solicitation pattern (`{{match}}`).
+    Review in modqueue: {{permalink}}
+---
+type: any
+author:
+    has_verified_email: false
+    account_age: "< 3 days"
+action: filter
+action_reason: "Unverified email on very new account ({{author}})"
+---

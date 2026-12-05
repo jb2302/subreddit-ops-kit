@@ -1,0 +1,734 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <script>
+    try {
+      const saved = localStorage.getItem('color-scheme');
+      if (saved === 'light' || saved === 'dark') {
+        document.querySelector('meta[name="color-scheme"]').content = saved;
+      }
+    } catch {}
+  </script>
+  <title>AutoModerator YAML Builder | jb2302/subreddit-ops-kit</title>
+  <style>
+    :root {
+      color-scheme: light dark;
+      --bg: light-dark(#f8fafc, #0b1120);
+      --surface: light-dark(#ffffff, #111827);
+      --surface-alt: light-dark(#f1f5f9, #1e293b);
+      --border: light-dark(#cbd5e1, #334155);
+      --text: light-dark(#0f172a, #f1f5f9);
+      --muted: light-dark(#475569, #94a3b8);
+      --accent: light-dark(#c2410c, #fb923c);
+      --accent-bg: light-dark(#fff7ed, #2a1810);
+      --accent-text: light-dark(#ffffff, #0b1120);
+      --ok: light-dark(#15803d, #4ade80);
+      --err: light-dark(#b91c1c, #f87171);
+      --radius: 10px;
+      --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      --sans: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    }
+
+    :root:has(> head > meta[name="color-scheme"][content="dark"]) {
+      color-scheme: dark;
+    }
+    :root:has(> head > meta[name="color-scheme"][content="light"]) {
+      color-scheme: light;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      font-family: var(--sans);
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+    }
+
+    .wrap {
+      max-width: 1180px;
+      margin: 0 auto;
+      padding: 1.5rem 1rem 3rem;
+    }
+
+    header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 1rem;
+      padding-bottom: 1.25rem;
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 1.5rem;
+    }
+
+    h1 {
+      margin: 0 0 0.35rem;
+      font-size: clamp(1.35rem, 2.5vw, 1.85rem);
+      line-height: 1.2;
+      letter-spacing: -0.02em;
+    }
+
+    .subtitle {
+      margin: 0;
+      color: var(--muted);
+      font-size: 0.94rem;
+      max-width: 68ch;
+    }
+
+    .theme-btn {
+      padding: 0.5rem 0.85rem;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      font: inherit;
+      font-size: 0.86rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .theme-btn:hover {
+      border-color: var(--accent);
+    }
+
+    .layout {
+      display: grid;
+      grid-template-columns: minmax(300px, 420px) minmax(0, 1fr);
+      gap: 1.25rem;
+      align-items: start;
+    }
+
+    @media (max-width: 880px) {
+      .layout {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .panel {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 1.15rem;
+    }
+
+    .panel h2 {
+      margin: 0 0 0.85rem;
+      font-size: 1.05rem;
+    }
+
+    .module-list {
+      display: grid;
+      gap: 0.6rem;
+      margin-bottom: 1.25rem;
+    }
+
+    .module-item {
+      display: flex;
+      align-items: flex-start;
+      gap: 0.6rem;
+      padding: 0.65rem 0.75rem;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--surface-alt);
+      cursor: pointer;
+    }
+
+    .module-item input {
+      margin-top: 0.2rem;
+      accent-color: var(--accent);
+    }
+
+    .module-title {
+      display: block;
+      font-weight: 600;
+      font-size: 0.9rem;
+    }
+
+    .module-desc {
+      display: block;
+      font-size: 0.78rem;
+      color: var(--muted);
+    }
+
+    .field {
+      margin-bottom: 0.85rem;
+    }
+
+    .field label {
+      display: block;
+      font-size: 0.82rem;
+      font-weight: 600;
+      margin-bottom: 0.28rem;
+    }
+
+    .field input,
+    .field textarea {
+      width: 100%;
+      padding: 0.5rem 0.65rem;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      color: var(--text);
+      font: inherit;
+      font-size: 0.88rem;
+    }
+
+    .field input:focus,
+    .field textarea:focus {
+      outline: 2px solid var(--accent);
+      outline-offset: 1px;
+    }
+
+    .row-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 0.75rem;
+    }
+
+    .hint {
+      display: block;
+      margin-top: 0.2rem;
+      font-size: 0.75rem;
+      color: var(--muted);
+    }
+
+    .preview-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+      margin-bottom: 0.75rem;
+    }
+
+    .preview-meta {
+      font-size: 0.84rem;
+      color: var(--muted);
+      font-weight: 600;
+    }
+
+    .actions {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-inline-size: 24px;
+      min-block-size: 34px;
+      padding: 0.42rem 0.85rem;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      font: inherit;
+      font-size: 0.84rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .btn:hover {
+      border-color: var(--accent);
+    }
+
+    .btn-primary {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: var(--accent-text);
+    }
+
+    .copy-wrap {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.45rem;
+    }
+
+    .copy-status {
+      font-size: 0.8rem;
+      font-weight: 600;
+      color: var(--ok);
+      opacity: 0;
+      transition: opacity 0.15s ease;
+    }
+
+    .copy-button[data-copied] + .copy-status {
+      opacity: 1;
+    }
+
+    .copy-button[data-failed] + .copy-status {
+      opacity: 1;
+      color: var(--err);
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .copy-status {
+        transition: none;
+      }
+    }
+
+    .yaml-output {
+      margin: 0;
+      padding: 1rem;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--surface-alt);
+      font-family: var(--mono);
+      font-size: 0.82rem;
+      line-height: 1.48;
+      overflow-x: auto;
+      max-height: 72vh;
+      overflow-y: auto;
+      white-space: pre;
+    }
+
+    .notice {
+      margin-top: 0.75rem;
+      padding: 0.65rem 0.85rem;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--accent-bg);
+      font-size: 0.82rem;
+    }
+
+    footer {
+      margin-top: 2rem;
+      padding-top: 1rem;
+      border-top: 1px solid var(--border);
+      font-size: 0.84rem;
+      color: var(--muted);
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: 0.5rem;
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <div>
+        <h1>AutoModerator YAML Builder</h1>
+        <p class="subtitle">
+          Configure modular Reddit AutoModerator rules for spam defense, support triage, report holds, and community hygiene. Defaults follow Reddit's Moderator Code of Conduct using transparent modqueue filtering.
+        </p>
+      </div>
+      <button type="button" id="themeToggle" class="theme-btn" aria-label="Toggle color theme">
+        <span id="themeLabel">Theme: System</span>
+      </button>
+    </header>
+
+    <div class="layout">
+      <section class="panel" aria-label="Configuration Controls">
+        <h2>1. Rule Modules</h2>
+        <div class="module-list">
+          <label class="module-item">
+            <input type="checkbox" id="mod01" checked>
+            <span>
+              <span class="module-title">01. Anti-Spam and Karma Gates</span>
+              <span class="module-desc">New-account modqueue hold, URL shortener removal, link aggregator filter</span>
+            </span>
+          </label>
+          <label class="module-item">
+            <input type="checkbox" id="mod02" checked>
+            <span>
+              <span class="module-title">02. Support and Triage</span>
+              <span class="module-desc">Urgent outage modmail alerts, bug reproduction sticky prompt</span>
+            </span>
+          </label>
+          <label class="module-item">
+            <input type="checkbox" id="mod03" checked>
+            <span>
+              <span class="module-title">03. Reputation and Reports</span>
+              <span class="module-desc">Report-threshold modqueue hold and sensitive claim review (filter only)</span>
+            </span>
+          </label>
+          <label class="module-item">
+            <input type="checkbox" id="mod04" checked>
+            <span>
+              <span class="module-title">04. Community Hygiene</span>
+              <span class="module-desc">Low-karma link post hold, short title check, self-promo review</span>
+            </span>
+          </label>
+        </div>
+
+        <h2>2. Thresholds and Keywords</h2>
+        <div class="field">
+          <label for="subInput">Subreddit Name</label>
+          <input id="subInput" type="text" value="AcmeCommunity" placeholder="e.g. AcmeCommunity">
+        </div>
+
+        <div class="row-2">
+          <div class="field">
+            <label for="ageInput">Min Account Age (days)</label>
+            <input id="ageInput" type="number" min="0" max="365" value="7">
+          </div>
+          <div class="field">
+            <label for="karmaInput">Min Combined Karma</label>
+            <input id="karmaInput" type="number" min="0" max="10000" value="10">
+          </div>
+        </div>
+
+        <div class="row-2">
+          <div class="field">
+            <label for="reportsInput">Report Hold Threshold</label>
+            <input id="reportsInput" type="number" min="1" max="20" value="2">
+          </div>
+          <div class="field">
+            <label for="minTitleInput">Min Title Length (chars)</label>
+            <input id="minTitleInput" type="number" min="1" max="50" value="15">
+          </div>
+        </div>
+
+        <div class="field">
+          <label for="urgentInput">Urgent Support Keywords (comma-separated)</label>
+          <input id="urgentInput" type="text" value="outage, service down, 502, 503, cannot log in, billing error">
+          <span class="hint">Triggers modmail alert via action: report</span>
+        </div>
+
+        <div class="field">
+          <label for="shortenersInput">Blocked URL Shorteners (comma-separated)</label>
+          <input id="shortenersInput" type="text" value="bit.ly, tinyurl.com, t.co, goo.gl, rb.gy, shorturl.at">
+        </div>
+
+        <div class="field">
+          <label for="sensitiveInput">Sensitive Review Keywords (comma-separated)</label>
+          <input id="sensitiveInput" type="text" value="scam, fraud, lawsuit, data breach, chargeback">
+          <span class="hint">Uses action: filter for transparent modqueue review (never silent removal)</span>
+        </div>
+      </section>
+
+      <section class="panel" aria-label="Generated AutoModerator YAML">
+        <div class="preview-header">
+          <span class="preview-meta" id="ruleCount">0 rules</span>
+          <div class="actions">
+            <span class="copy-wrap">
+              <button type="button" id="copyBtn" class="btn copy-button">Copy YAML</button>
+              <span class="copy-status" role="status"></span>
+            </span>
+            <button type="button" id="downloadBtn" class="btn btn-primary">Download automoderator.yaml</button>
+          </div>
+        </div>
+
+        <pre class="yaml-output" id="yamlPreview" tabindex="0"></pre>
+
+        <div class="notice">
+          <strong>Deployment path:</strong> In Reddit Mod Tools, open <code>Automod</code> (<code>/about/wiki/config/automoderator</code>), paste the generated YAML, and save.
+        </div>
+      </section>
+    </div>
+
+    <footer>
+      <span>Part of the open-source <strong>jb2302/subreddit-ops-kit</strong> repository (MIT License).</span>
+      <span>Works 100% offline in your browser with zero external requests.</span>
+    </footer>
+  </div>
+
+  <script>
+    const els = {
+      mod01: document.getElementById('mod01'),
+      mod02: document.getElementById('mod02'),
+      mod03: document.getElementById('mod03'),
+      mod04: document.getElementById('mod04'),
+      sub: document.getElementById('subInput'),
+      age: document.getElementById('ageInput'),
+      karma: document.getElementById('karmaInput'),
+      reports: document.getElementById('reportsInput'),
+      minTitle: document.getElementById('minTitleInput'),
+      urgent: document.getElementById('urgentInput'),
+      shorteners: document.getElementById('shortenersInput'),
+      sensitive: document.getElementById('sensitiveInput'),
+      preview: document.getElementById('yamlPreview'),
+      ruleCount: document.getElementById('ruleCount'),
+      copyBtn: document.getElementById('copyBtn'),
+      downloadBtn: document.getElementById('downloadBtn'),
+      themeToggle: document.getElementById('themeToggle'),
+      themeLabel: document.getElementById('themeLabel')
+    };
+
+    const metaScheme = document.querySelector('meta[name="color-scheme"]');
+    const darkMedia = window.matchMedia('(prefers-color-scheme: dark)');
+
+    function getRenderedScheme() {
+      const content = metaScheme.content;
+      if (content === 'dark' || content === 'light') return content;
+      return darkMedia.matches ? 'dark' : 'light';
+    }
+
+    function updateThemeButton() {
+      const rendered = getRenderedScheme();
+      let stored = null;
+      try {
+        stored = localStorage.getItem('color-scheme');
+      } catch {}
+      const suffix = stored ? 'Pinned' : 'System';
+      els.themeLabel.textContent = `Theme: ${rendered === 'dark' ? 'Dark' : 'Light'} (${suffix})`;
+    }
+
+    els.themeToggle.addEventListener('click', () => {
+      const current = getRenderedScheme();
+      const target = current === 'dark' ? 'light' : 'dark';
+      const systemScheme = darkMedia.matches ? 'dark' : 'light';
+      try {
+        if (target === systemScheme) {
+          localStorage.removeItem('color-scheme');
+          metaScheme.content = 'light dark';
+        } else {
+          localStorage.setItem('color-scheme', target);
+          metaScheme.content = target;
+        }
+      } catch {
+        metaScheme.content = target;
+      }
+      updateThemeButton();
+    });
+
+    darkMedia.addEventListener('change', updateThemeButton);
+    window.addEventListener('storage', (event) => {
+      if (event.key === 'color-scheme') {
+        metaScheme.content = event.newValue === 'light' || event.newValue === 'dark' ? event.newValue : 'light dark';
+        updateThemeButton();
+      }
+    });
+
+    function parseList(raw, fallback) {
+      const items = raw
+        .split(',')
+        .map((s) => s.trim().replace(/"/g, ''))
+        .filter(Boolean);
+      return items.length ? items : fallback;
+    }
+
+    function yamlList(items) {
+      return items.map((item) => `    - "${item}"`).join('\n');
+    }
+
+    function clampInt(val, min, max, fallback) {
+      const parsed = parseInt(val, 10);
+      if (Number.isNaN(parsed)) return fallback;
+      return Math.min(max, Math.max(min, parsed));
+    }
+
+    function buildYaml() {
+      const sub = (els.sub.value.trim().replace(/^\/?r\//i, '').replace(/\//g, '') || 'YourSubreddit');
+      const ageDays = clampInt(els.age.value, 0, 365, 7);
+      const karmaMin = clampInt(els.karma.value, 0, 10000, 10);
+      const reportThreshold = clampInt(els.reports.value, 1, 20, 2);
+      const minTitleLen = clampInt(els.minTitle.value, 1, 50, 15);
+      const urgentTerms = parseList(els.urgent.value, ['outage', 'service down']);
+      const shorteners = parseList(els.shorteners.value, ['bit.ly', 'tinyurl.com']);
+      const sensitiveTerms = parseList(els.sensitive.value, ['scam', 'fraud']);
+
+      const rules = [];
+
+      if (els.mod01.checked) {
+        rules.push(`# [01] New account and low-karma modqueue filter
+type: any
+author:
+    account_age: "< ${ageDays} days"
+    combined_karma: "< ${karmaMin}"
+    satisfy_any_threshold: true
+    is_contributor: false
+action: filter
+action_reason: "New account or low karma ({{author}}) queued for review"
+modmail: |
+    A {{kind}} by u/{{author}} was held by the new-account / low-karma filter.
+    Review here: {{permalink}}
+comment: |
+    Hi u/{{author}}, thanks for posting in r/{{subreddit}}. Because your account is new or has low karma, your {{kind}} has been placed in the moderation queue for a quick human check.`);
+
+        rules.push(`# [01] Block URL shorteners
+type: any
+url+body (includes):
+${yamlList(shorteners)}
+action: remove
+action_reason: "Blocked URL shortener ({{match}})"
+comment: |
+    Hi u/{{author}}, shortened URLs (\`{{match}}\`) are not allowed in r/{{subreddit}}. Please repost using the direct destination link.`);
+      }
+
+      if (els.mod02.checked) {
+        rules.push(`# [02] Urgent support and incident modmail alert
+type: submission
+title+body (includes):
+${yamlList(urgentTerms)}
+action: report
+action_reason: "Urgent support or incident keyword ({{match}})"
+modmail_subject: "Urgent Triage Alert in r/{{subreddit}}: {{title}}"
+modmail: |
+    Urgent keyword (\`{{match}}\`) detected in a new post by u/{{author}}.
+    Title: {{title}}
+    Link: {{permalink}}`);
+
+        rules.push(`# [02] Bug flair reproduction checklist sticky
+type: submission
+flair_text (includes): "Bug"
+comment: |
+    Thanks for reporting this, u/{{author}}. To help diagnose the issue faster, please reply with your app/OS version, steps to reproduce, and any error message (strip API keys or tokens first).
+comment_stickied: true`);
+      }
+
+      if (els.mod03.checked) {
+        rules.push(`# [03] Community report threshold hold
+type: any
+reports: ${reportThreshold}
+action: filter
+action_reason: "Reached ${reportThreshold}+ community reports; held for review"
+modmail: |
+    A {{kind}} by u/{{author}} reached ${reportThreshold}+ reports and needs moderator review: {{permalink}}`);
+
+        rules.push(`# [03] Sensitive claim review (transparent filter, never silent removal)
+type: submission
+title+body (includes):
+${yamlList(sensitiveTerms)}
+action: filter
+action_reason: "Sensitive claim ({{match}}); queued for transparent mod review"
+modmail: |
+    Submission by u/{{author}} matched \`{{match}}\`. Review promptly; do not remove honest customer feedback unless it violates Reddit Content Policy.
+    Link: {{permalink}}`);
+      }
+
+      if (els.mod04.checked) {
+        rules.push(`# [04] Low-karma link-only post review
+type: link submission
+author:
+    combined_karma: "< ${Math.max(karmaMin * 5, 50)}"
+    is_contributor: false
+action: filter
+action_reason: "Low-karma link submission ({{author}})"
+comment: |
+    Hi u/{{author}}, link-only posts from newer accounts are held for review. Please add a comment explaining how this resource relates to the community.`);
+
+        if (minTitleLen > 1) {
+          const maxShort = minTitleLen - 1;
+          rules.push(`# [04] Short title check
+type: submission
+title (regex): "^.{1,${maxShort}}$"
+action: filter
+action_reason: "Title under ${minTitleLen} characters ({{title}})"
+comment: |
+    Hi u/{{author}}, your post was held because the title (\`{{title}}\`) is very short. Please repost with a descriptive title so others can find the discussion later.`);
+        }
+      }
+
+      const header = [
+        `# AutoModerator Configuration for r/${sub}`,
+        `# Generated by jb2302/subreddit-ops-kit`,
+        `# Total rules: ${rules.length}`,
+        ''
+      ].join('\n');
+
+      const body = rules.length
+        ? rules.map((r) => `---\n${r}`).join('\n') + '\n---\n'
+        : '# Select at least one rule module on the left to generate YAML.\n';
+
+      return { yaml: `${header}${body}`, count: rules.length };
+    }
+
+    function render() {
+      const { yaml, count } = buildYaml();
+      els.preview.textContent = yaml;
+      els.ruleCount.textContent = `${count} ${count === 1 ? 'rule' : 'rules'}`;
+    }
+
+    const copyTimers = new WeakMap();
+    let lastAnnouncement = '';
+
+    function legacyCopy(text) {
+      const previousFocus = document.activeElement;
+      const field = Object.assign(document.createElement('textarea'), { value: text });
+      field.setAttribute('readonly', '');
+      field.style.cssText = 'position:fixed;inset-block-start:0;opacity:0';
+      document.body.append(field);
+      field.select();
+      try {
+        return document.execCommand('copy');
+      } finally {
+        field.remove();
+        previousFocus?.focus({ preventScroll: true });
+      }
+    }
+
+    function reportCopy(button, ok) {
+      const tip = button.nextElementSibling;
+      clearTimeout(copyTimers.get(button));
+      button.removeAttribute('data-copied');
+      button.removeAttribute('data-failed');
+      let message = ok ? 'Copied' : 'Copy failed';
+      if (message === lastAnnouncement) message += '\u00A0';
+      lastAnnouncement = message;
+      tip.textContent = '';
+      void button.offsetWidth;
+      button.setAttribute(ok ? 'data-copied' : 'data-failed', '');
+      requestAnimationFrame(() => {
+        tip.textContent = message;
+      });
+      copyTimers.set(
+        button,
+        setTimeout(() => {
+          button.removeAttribute('data-copied');
+          button.removeAttribute('data-failed');
+          tip.textContent = '';
+        }, 2000)
+      );
+    }
+
+    async function copyYaml() {
+      const text = els.preview.textContent;
+      if (!text) return;
+      try {
+        if (navigator.clipboard && window.isSecureContext) {
+          await navigator.clipboard.writeText(text);
+        } else if (!legacyCopy(text)) {
+          throw new Error('Copy failed');
+        }
+        reportCopy(els.copyBtn, true);
+      } catch {
+        if (legacyCopy(text)) {
+          reportCopy(els.copyBtn, true);
+        } else {
+          reportCopy(els.copyBtn, false);
+        }
+      }
+    }
+
+    function downloadYaml() {
+      const { yaml } = buildYaml();
+      const blob = new Blob([yaml], { type: 'text/yaml;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement('a');
+      link.href = url;
+      link.download = 'automoderator.yaml';
+      document.body.appendChild(link);
+      link.click();
+      link.remove();
+      URL.revokeObjectURL(url);
+    }
+
+    [
+      els.mod01, els.mod02, els.mod03, els.mod04,
+      els.sub, els.age, els.karma, els.reports,
+      els.minTitle, els.urgent, els.shorteners, els.sensitive
+    ].forEach((el) => {
+      el.addEventListener('input', render);
+      el.addEventListener('change', render);
+    });
+
+    els.copyBtn.addEventListener('click', copyYaml);
+    els.downloadBtn.addEventListener('click', downloadYaml);
+
+    updateThemeButton();
+    render();
+  </script>
+</body>
+</html>
